@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "ETHDILITHIUM forward NTT frontier of pq-ratchets PR 766 (2,342 B) in EthLib runFrame: the FIPS 204 NTT of all 256 lanes in 28,551 gas; exact staged reverts",
+  "claim": "Selected theorem DilNttPr766.nttFw_runFrame, over EthLib@7e6e4b91 at Fusaka with EthLib's Nat gas meter, on EthLib's own frame: literal 2,342-byte runtime of pq-ratchets PR 766 (ethdilithium-nttfw256-swar4-28551), nttFw(uint256[32]), selector 0xdf496439, q=8380417, 32-word compact layout. Bad selector or under 1,028 bytes reverts empty at exactly 46 gas. A lane at least 2^24 reverts empty at exactly the first failing top-byte guard stage in word-residue order 0,2,4,6,1,3,5,7: 250, 626, 1002, 1378, 2385, 2761, 3137 or 3513 gas. Otherwise a lane at least q reverts empty at exactly 4422 gas. Otherwise (exactly all 256 lanes below q) it returns after exactly 28,551 gas the 1,024 big-endian bytes of the 32 compact words of the FIPS 204 Algorithm 41 forward NTT of all lanes.",
+  "novelty": "First output-equality EthLib refinement of the PR 766 frontier: 4-lane 64-bit SWAR Pass 1 with bit-disjoint top-byte guards and combined 23-bit bias check, LLL common-scale radix-4 tiles for layers 1-4 in exact Z/2^256 ring arithmetic with inter-lane wrap cancellation, q-multiple radix B=2^132+291583 Pass 2. Distinct from open gas-only PR 3137 on the same bytecode, which states the output bytes are not related to the NTT and does not characterise acceptance; precedent PR 803 (gas-only, 140 pts) then PR 1122 (output equality, 1,120 pts) on one inverse artifact. Distinct from credited PR 1077: different bytecode, guard (nine staged reverts vs one), packing and tiles.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#766, ethdilithium-nttfw256-swar4-28551 (luclu)",
+      "relationship": "Object of the proof: 2,342-byte runtime, sha256 ac84cb5948e00b872794de69a0d753740a78f2580820aa1f4b6bc0a659f22295, credited frontier 28,551 gas 2026-12-14."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#3137 (gans888, open, signed gas-only claim)",
+      "relationship": "Same bytecode, gas-only: exact gas and nine revert values, output explicitly not related to the NTT. Open with signed claim since 2026-12-15T02:22:28Z, head 24c966e9db4e327caae98e41662910eec5c0a8a4, unmoved at 2026-12-16 recheck. Not used. This candidate adds output equality and exact acceptance."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1077 (credited 304 pts), PR 310 forward NTT 31,400 gas",
+      "relationship": "Statement shape and lane-interpreter method precedent on an older rung; different code and guard."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#803 and #1122 (credited 140 and 1,120 pts)",
+      "relationship": "Precedent that output equality after a gas-only certificate on the same artifact is a distinct, stronger result."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 pr-381-4ce1e3a93b76-10776e5d029d",
+      "relationship": "Dependency, proof only: revert_runFrame and executor closure (pr-198, pr-214), as in PR 1077."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1669 (misaka-eth, merged 2026-12-15T11:08:43Z, credited 180 pts)",
+      "relationship": "Inverse frontier PR 673 output-equality certificate at 33,087 gas, credited after the first census. Shows the inverse lane is settled and that a frontier output-equality certificate credits even at modest points; not used, different direction and bytecode."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed post-quantum signature kernels (ML-DSA NTT) on the EVM.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/766",
+        "title": "ethdilithium-nttfw256-evm: 28,551 gas via 4-lane SWAR Pass 1 and q-multiple Pass 2",
+        "authors": [
+          "luclu"
+        ],
+        "relationship": "The deployed runtime whose execution this theorem formalizes in EthLib runFrame.",
+        "priority_evidence": "Merged on pq-ratchets research branch at 2026-12-14T16:18:53Z as the live forward NTT frontier."
+      }
+    ],
+    "discovery_basis": "Live census 2026-12-15 11:29 UTC: evidence index 1,321 entries (591 credited), no entry for PR 3137 or 28,551, no Jr-kenny PR and no farming-wallet entry in this track; PR 1669 inverse merged and credited 180 pts; open ETHDILITHIUM PRs are only #3137 gas-only forward and #662 packed inverse. Concrete interpreter verified accept gas, output and staged reverts; pure NTT definitions evaluated under Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethdilithium-nttfw256-pr766-output-equality-runframe.json",
+    "reproduce": "Refresh pnp tools to protocol 9bca3a63db7e3a5902c2d76adb2cf5f10a66fa7f and client 89ed695652b57cce6ca75521db8d4b38dbdc7e40, then pnp inspect, pnp format and pnp check research/submissions/ethdilithium-nttfw256-pr766-output-equality-runframe.json, and pnp check with --lean. Verified locally 2026-12-16 by replicating the pinned Policy v7 verifier without Docker: full EthLib bundle compile clean (223 s, no sorry), axioms exactly propext, Classical.choice, Quot.sound, rendered formal_statement 31,491 of 32,768 bytes, audit proof_body_uses pr-381, and all six kernel checkers accept the 97,232,554-byte export (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). The official pnp check --lean Docker route was not run locally; it needs the pinned full Lean Docker image."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "As in PR 1077: revert_runFrame ends reject paths; executor step lemmas and Lead/RW/runE plumbing from pr-198/pr-214 closure. Proof only, absent from statement.",
+      "importance": "Credited REVERT step for this executor family; without it rejecting paths have no runFrame statement."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5fC7D78CC3676325401eDf47044CB6fc0956a696",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate preparation by Jrkenny's agent: census, statement, concrete gas/guard verification, and the full Lean proof port from the credited PR 1077 method."
+  },
+  "limitations": "(1) runFrame level only, fresh Fusaka frame, Nat gas meter, not processMessage. (2) Gas hypotheses per path; out-of-gas not described. (3) NTT on representatives in [0,q), not ZMod q. (4) Fixed PR 766 bytecode only; calldata beyond 1,028 bytes ignored as by the program."
+}
